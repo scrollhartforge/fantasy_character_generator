@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>D&amp;D Character Library</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='viewer.css') }}" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="header-content">
+        <h1>D&amp;D Character Library</h1>
+        <p>Browse every generated character and view their complete sheet.</p>
+      </div>
+    </header>
+
+    <section class="controls">
+      <label for="character-select">Select a character</label>
+      <select id="character-select" {% if character_options|length == 0 %}disabled{% endif %}>
+        <option value="" selected hidden>Choose...</option>
+        {% for option in character_options %}
+        <option value="{{ option.slug }}">
+          {{ option.label }}{% if option.summary %} - {{ option.summary }}{% endif %}
+        </option>
+        {% endfor %}
+      </select>
+      {% if character_options|length == 0 %}
+      <p class="empty-state">No characters found. Generate some from the CLI first.</p>
+      {% endif %}
+    </section>
+
+    <main id="character-card" class="character-card hidden">
+      <section class="card-section">
+        <h2 id="character-name"></h2>
+        <p id="identity-summary" class="subtitle"></p>
+      </section>
+
+      <section class="card-section split">
+        <div>
+          <h3>Identity</h3>
+          <div id="identity-grid" class="meta-grid"></div>
+        </div>
+        <div>
+          <h3>Metadata</h3>
+          <div id="meta-grid" class="meta-grid"></div>
+        </div>
+      </section>
+
+      <section class="card-section split">
+        <div>
+          <h3>Ability Scores</h3>
+          <div id="ability-grid" class="ability-grid"></div>
+        </div>
+        <div>
+          <h3>Combat Snapshot</h3>
+          <div id="combat-block" class="info-list"></div>
+        </div>
+      </section>
+
+      <section class="card-section split">
+        <div>
+          <h3>Skills</h3>
+          <ul id="skills-list" class="pill-list"></ul>
+        </div>
+        <div>
+          <h3>Proficiencies</h3>
+          <div id="proficiency-block" class="stack"></div>
+        </div>
+      </section>
+
+      <section class="card-section split">
+        <div>
+          <h3>Equipment</h3>
+          <div id="equipment-block" class="stack"></div>
+        </div>
+        <div>
+          <h3>Features &amp; Traits</h3>
+          <ul id="features-list" class="bullet-list"></ul>
+        </div>
+      </section>
+
+      <section class="card-section">
+        <h3>Spells</h3>
+        <div id="spells-block" class="stack"></div>
+      </section>
+
+      <section class="card-section split">
+        <div>
+          <h3>Appearance</h3>
+          <div id="appearance-block" class="meta-grid"></div>
+        </div>
+        <div>
+          <h3>Personality</h3>
+          <div id="personality-block" class="stack"></div>
+        </div>
+      </section>
+
+      <section class="card-section">
+        <h3>Backstory</h3>
+        <p id="backstory" class="paragraph"></p>
+      </section>
+
+      <section class="card-section">
+        <h3>Notes</h3>
+        <ul id="notes-list" class="bullet-list"></ul>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <p>Files auto-detected from <code>characters/</code>. Refresh after generating new heroes.</p>
+    </footer>
+
+    <script>
+      const characters = {{ characters_json | tojson }};
+
+      const selectEl = document.getElementById("character-select");
+      const cardEl = document.getElementById("character-card");
+      const nameEl = document.getElementById("character-name");
+      const identitySummaryEl = document.getElementById("identity-summary");
+      const identityGridEl = document.getElementById("identity-grid");
+      const metaGridEl = document.getElementById("meta-grid");
+      const abilityGridEl = document.getElementById("ability-grid");
+      const combatBlockEl = document.getElementById("combat-block");
+      const skillsListEl = document.getElementById("skills-list");
+      const proficiencyBlockEl = document.getElementById("proficiency-block");
+      const equipmentBlockEl = document.getElementById("equipment-block");
+      const featuresListEl = document.getElementById("features-list");
+      const spellsBlockEl = document.getElementById("spells-block");
+      const appearanceBlockEl = document.getElementById("appearance-block");
+      const personalityBlockEl = document.getElementById("personality-block");
+      const backstoryEl = document.getElementById("backstory");
+      const notesListEl = document.getElementById("notes-list");
+
+      function clearChildren(node) {
+        while (node.firstChild) {
+          node.removeChild(node.firstChild);
+        }
+      }
+
+      function addMetaRow(container, label, value) {
+        if (value === undefined || value === null) {
+          return;
+        }
+        const text = typeof value === "string" ? value.trim() : String(value);
+        if (!text) {
+          return;
+        }
+        const term = document.createElement("span");
+        term.className = "meta-label";
+        term.textContent = label;
+        const definition = document.createElement("span");
+        definition.className = "meta-value";
+        definition.textContent = text;
+        container.appendChild(term);
+        container.appendChild(definition);
+      }
+
+      function setList(container, items, formatter) {
+        clearChildren(container);
+        if (!items || items.length === 0) {
+          const entry = document.createElement(container.tagName === "UL" ? "li" : "div");
+          entry.textContent = "None";
+          container.appendChild(entry);
+          return;
+        }
+        items.forEach((item) => {
+          const entry = document.createElement(container.tagName === "UL" ? "li" : "div");
+          entry.textContent = formatter ? formatter(item) : String(item);
+          container.appendChild(entry);
+        });
+      }
+
+      function formatDate(value) {
+        if (!value) {
+          return "";
+        }
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) {
+          return value;
+        }
+        return date.toLocaleString(undefined, {
+          dateStyle: "medium",
+          timeStyle: "short",
+        });
+      }
+
+      function renderCharacter(slug) {
+        const character = characters[slug];
+        if (!character) {
+          cardEl.classList.add("hidden");
+          return;
+        }
+
+        const identity = character.identity || {};
+        const className = identity.class ? identity.class.trim() : "";
+        const subclass = identity.subclass ? identity.subclass.trim() : "";
+        const classSummary = subclass && className ? `${className} (${subclass})` : className || subclass;
+
+        nameEl.textContent = identity.character_name || slug;
+
+        const summaryBits = [];
+        if (identity.level != null) {
+          summaryBits.push(`Level ${identity.level}`);
+        }
+        if (identity.race) {
+          summaryBits.push(identity.race);
+        }
+        if (classSummary) {
+          summaryBits.push(classSummary);
+        }
+        identitySummaryEl.textContent = summaryBits.join(" | ") || "";
+
+        clearChildren(identityGridEl);
+        addMetaRow(identityGridEl, "Class", className || "-");
+        if (subclass) {
+          addMetaRow(identityGridEl, "Subclass", subclass);
+        }
+        addMetaRow(identityGridEl, "Level", identity.level);
+        addMetaRow(identityGridEl, "Race", identity.race);
+        addMetaRow(identityGridEl, "Alignment", identity.alignment);
+        addMetaRow(identityGridEl, "Background", identity.background);
+
+        clearChildren(metaGridEl);
+        const meta = character.meta || {};
+        addMetaRow(metaGridEl, "Edition", meta.edition);
+        addMetaRow(metaGridEl, "Character Type", meta.character_type);
+        if (meta.difficulty_percent != null) {
+          addMetaRow(metaGridEl, "Difficulty", `${meta.difficulty_percent}%`);
+        }
+        addMetaRow(metaGridEl, "Created (UTC)", formatDate(meta.created_utc));
+        addMetaRow(metaGridEl, "Seed", meta.generation_seed);
+
+        clearChildren(abilityGridEl);
+        const abilityLabels = ["STR", "DEX", "CON", "INT", "WIS", "CHA"];
+        abilityLabels.forEach((key) => {
+          const score = character.abilities ? character.abilities[key] : undefined;
+          const cell = document.createElement("div");
+          cell.className = "ability-cell";
+          const label = document.createElement("span");
+          label.className = "ability-label";
+          label.textContent = key;
+          const value = document.createElement("span");
+          value.className = "ability-score";
+          value.textContent = score != null ? score : "-";
+          cell.appendChild(label);
+          cell.appendChild(value);
+          abilityGridEl.appendChild(cell);
+        });
+
+        clearChildren(combatBlockEl);
+        const combat = character.combat || {};
+        [
+          ["Armor Class", combat.AC],
+          ["Hit Points", combat.HP_current != null && combat.HP_max != null ? `${combat.HP_current} / ${combat.HP_max}` : combat.HP_max],
+          ["Speed", combat.speed],
+          ["Initiative", combat.initiative_mod != null ? (combat.initiative_mod >= 0 ? `+${combat.initiative_mod}` : `${combat.initiative_mod}`) : null],
+          ["Hit Dice", combat.hit_dice],
+        ].forEach(([label, value]) => {
+          if (value === undefined || value === null || value === "") {
+            return;
+          }
+          const row = document.createElement("div");
+          row.className = "info-row";
+          const labelEl = document.createElement("span");
+          labelEl.className = "info-label";
+          labelEl.textContent = label;
+          const valueEl = document.createElement("span");
+          valueEl.className = "info-value";
+          valueEl.textContent = value;
+          row.appendChild(labelEl);
+          row.appendChild(valueEl);
+          combatBlockEl.appendChild(row);
+        });
+
+        const attacks = (combat.attacks || []).map((attack) => {
+          const bonus = attack.attack_bonus != null ? (attack.attack_bonus >= 0 ? `+${attack.attack_bonus}` : `${attack.attack_bonus}`) : "";
+          const pieces = [attack.name, bonus ? `to hit ${bonus}` : null, attack.damage, attack.range_or_reach, attack.notes];
+          return pieces.filter(Boolean).join(" | ");
+        });
+        if (attacks.length > 0) {
+          const attacksHeader = document.createElement("div");
+          attacksHeader.className = "subheading";
+          attacksHeader.textContent = "Attacks";
+          combatBlockEl.appendChild(attacksHeader);
+          attacks.forEach((text) => {
+            const attackRow = document.createElement("div");
+            attackRow.className = "info-subrow";
+            attackRow.textContent = text;
+            combatBlockEl.appendChild(attackRow);
+          });
+        }
+
+        clearChildren(skillsListEl);
+        const skills = character.skills || [];
+        if (skills.length === 0) {
+          const li = document.createElement("li");
+          li.textContent = "No skills listed";
+          skillsListEl.appendChild(li);
+        } else {
+          skills
+            .slice()
+            .sort((a, b) => a.name.localeCompare(b.name))
+            .forEach((skill) => {
+              const li = document.createElement("li");
+              li.className = skill.proficient ? "pill proficient" : "pill";
+              const spanName = document.createElement("span");
+              spanName.textContent = skill.name;
+              const spanMod = document.createElement("span");
+              spanMod.className = "pill-mod";
+              const modifier = skill.modifier != null ? (skill.modifier >= 0 ? `+${skill.modifier}` : `${skill.modifier}`) : "";
+              spanMod.textContent = modifier;
+              li.appendChild(spanName);
+              li.appendChild(spanMod);
+              skillsListEl.appendChild(li);
+            });
+        }
+
+        clearChildren(proficiencyBlockEl);
+        const profs = character.proficiencies || {};
+        [
+          ["Saving Throws", profs.saving_throws],
+          ["Armor", profs.armor],
+          ["Weapons", profs.weapons],
+          ["Tools", profs.tools],
+          ["Languages", profs.languages],
+        ].forEach(([label, items]) => {
+          const section = document.createElement("div");
+          section.className = "stack-section";
+          const heading = document.createElement("div");
+          heading.className = "stack-heading";
+          heading.textContent = label;
+          const body = document.createElement("div");
+          body.className = "stack-body";
+          body.textContent = items && items.length ? items.join(", ") : "None";
+          section.appendChild(heading);
+          section.appendChild(body);
+          proficiencyBlockEl.appendChild(section);
+        });
+
+        clearChildren(equipmentBlockEl);
+        const equipment = character.equipment || {};
+        const coins = equipment.coins || {};
+        const coinLine = [
+          coins.cp != null ? `${coins.cp} cp` : null,
+          coins.sp != null ? `${coins.sp} sp` : null,
+          coins.ep != null ? `${coins.ep} ep` : null,
+          coins.gp != null ? `${coins.gp} gp` : null,
+          coins.pp != null ? `${coins.pp} pp` : null,
+        ]
+          .filter(Boolean)
+          .join(" | ");
+        const coinSection = document.createElement("div");
+        coinSection.className = "stack-section";
+        const coinHeading = document.createElement("div");
+        coinHeading.className = "stack-heading";
+        coinHeading.textContent = "Coins";
+        const coinBody = document.createElement("div");
+        coinBody.className = "stack-body";
+        coinBody.textContent = coinLine || "None";
+        coinSection.appendChild(coinHeading);
+        coinSection.appendChild(coinBody);
+        equipmentBlockEl.appendChild(coinSection);
+
+        const items = equipment.items || [];
+        const itemSection = document.createElement("div");
+        itemSection.className = "stack-section";
+        const itemHeading = document.createElement("div");
+        itemHeading.className = "stack-heading";
+        itemHeading.textContent = "Gear";
+        const itemBody = document.createElement("ul");
+        itemBody.className = "bullet-list inline";
+        if (items.length === 0) {
+          const li = document.createElement("li");
+          li.textContent = "None";
+          itemBody.appendChild(li);
+        } else {
+          items.forEach((item) => {
+            const li = document.createElement("li");
+            li.textContent = item;
+            itemBody.appendChild(li);
+          });
+        }
+        itemSection.appendChild(itemHeading);
+        itemSection.appendChild(itemBody);
+        equipmentBlockEl.appendChild(itemSection);
+
+        setList(featuresListEl, character.features_traits || [], (text) => text);
+
+        clearChildren(spellsBlockEl);
+        const spells = character.spells || {};
+        const spellTop = document.createElement("div");
+        spellTop.className = "stack-section";
+        const spellSummary = document.createElement("div");
+        spellSummary.className = "stack-body";
+        const summaryParts = [];
+        if (spells.spellcasting_ability) {
+          summaryParts.push(`Spellcasting Ability: ${spells.spellcasting_ability}`);
+        }
+        if (spells.save_dc != null) {
+          summaryParts.push(`Save DC ${spells.save_dc}`);
+        }
+        if (spells.attack_bonus != null) {
+          const attackBonus = spells.attack_bonus >= 0 ? `+${spells.attack_bonus}` : `${spells.attack_bonus}`;
+          summaryParts.push(`Attack Bonus ${attackBonus}`);
+        }
+        spellSummary.textContent = summaryParts.join(" | ") || "No spell data";
+        spellTop.appendChild(spellSummary);
+        spellsBlockEl.appendChild(spellTop);
+
+        if (Array.isArray(spells.known_or_prepared) && spells.known_or_prepared.length > 0) {
+          const knownSection = document.createElement("div");
+          knownSection.className = "stack-section";
+          const heading = document.createElement("div");
+          heading.className = "stack-heading";
+          heading.textContent = "Known / Prepared";
+          const list = document.createElement("ul");
+          list.className = "bullet-list inline";
+          spells.known_or_prepared.forEach((spell) => {
+            const li = document.createElement("li");
+            li.textContent = spell;
+            list.appendChild(li);
+          });
+          knownSection.appendChild(heading);
+          knownSection.appendChild(list);
+          spellsBlockEl.appendChild(knownSection);
+        }
+
+        if (spells.slots && typeof spells.slots === "object") {
+          const slotsSection = document.createElement("div");
+          slotsSection.className = "stack-section";
+          const heading = document.createElement("div");
+          heading.className = "stack-heading";
+          heading.textContent = "Spell Slots";
+          const list = document.createElement("ul");
+          list.className = "bullet-list inline";
+          Object.keys(spells.slots)
+            .sort()
+            .forEach((slot) => {
+              const value = spells.slots[slot];
+              const li = document.createElement("li");
+              const slotLabel = slot.replace(/_/g, " ");
+              li.textContent = `${slotLabel}: ${value}`;
+              list.appendChild(li);
+            });
+          slotsSection.appendChild(heading);
+          slotsSection.appendChild(list);
+          spellsBlockEl.appendChild(slotsSection);
+        }
+
+        clearChildren(appearanceBlockEl);
+        const appearance = character.appearance || {};
+        [
+          ["Age", appearance.age],
+          ["Height", appearance.height],
+          ["Weight", appearance.weight],
+          ["Eyes", appearance.eyes],
+          ["Skin", appearance.skin],
+          ["Hair", appearance.hair],
+          ["Description", appearance.visual_description],
+        ].forEach(([label, value]) => addMetaRow(appearanceBlockEl, label, value));
+
+        clearChildren(personalityBlockEl);
+        const personality = character.personality || {};
+        [
+          ["Traits", personality.traits],
+          ["Ideals", personality.ideals],
+          ["Bonds", personality.bonds],
+          ["Flaws", personality.flaws],
+        ].forEach(([label, items]) => {
+          const section = document.createElement("div");
+          section.className = "stack-section";
+          const heading = document.createElement("div");
+          heading.className = "stack-heading";
+          heading.textContent = label;
+          const list = document.createElement("ul");
+          list.className = "bullet-list";
+          if (items && items.length) {
+            items.forEach((item) => {
+              const li = document.createElement("li");
+              li.textContent = item;
+              list.appendChild(li);
+            });
+          } else {
+            const li = document.createElement("li");
+            li.textContent = "None";
+            list.appendChild(li);
+          }
+          section.appendChild(heading);
+          section.appendChild(list);
+          personalityBlockEl.appendChild(section);
+        });
+
+        backstoryEl.textContent = character.backstory || "";
+
+        setList(notesListEl, character.notes || [], (note) => note);
+
+        cardEl.classList.remove("hidden");
+        cardEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      if (selectEl) {
+        selectEl.addEventListener("change", (event) => {
+          renderCharacter(event.target.value.trim());
+        });
+      }
+    </script>
+  </body>
+</html>

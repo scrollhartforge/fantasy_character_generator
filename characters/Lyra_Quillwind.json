@@ -1,0 +1,58 @@
+{
+  "meta": {
+    "generation_seed": "auto-2025-09-26T20:02:28.207847Z",
+    "created_utc": "2025-09-26T20:02:28.207847Z",
+    "tags": [
+      "bard",
+      "fantasy",
+      "it itinerant storyteller",
+      "itinerant storyteller",
+      "nomad"
+    ]
+  },
+  "profile": {
+    "name": "Lyra Quillwind",
+    "occupation": "Itinerant storyteller and bard",
+    "race_species": "Half-Elf",
+    "gender": "Female",
+    "facial_features": "Lithe features with a crescent scar on her left temple; eyes gleam amber-green with quick, lively expressions.",
+    "appearance": "Patched crimson cloak over layered traveling garb; a weather-worn lute case slung to her back; beads and charms jangle with every gesture.",
+    "voice_accent": "Soft Midlands-inflected cadence with a musical lilting rise on key syllables.",
+    "quirks": [
+      "Taps a rhythmic pattern on surfaces whenever she tells a tale.",
+      "Keeps a loose-leaf map of fables instead of an actual geographic map.",
+      "Addresses strangers with a mild chorus at the end of sentences, inviting participation."
+    ]
+  },
+  "system_stats": [
+    {
+      "system": "D&D 5e",
+      "stat_block": {
+        "HP": "HP 12",
+        "AC": "AC 13",
+        "Speed": "Speed 30 ft",
+        "Skill: Persuasion": "+5",
+        "Inspiration": "Inspiration 1"
+      },
+      "notes": "Charismatic storyteller with a knack for bending social encounters; uses performance to grant allies temporary morale."
+    },
+    {
+      "system": "Pathfinder 2e",
+      "stat_block": {
+        "HP": "HP 12",
+        "AC": "AC 15",
+        "Speed": "Speed 25 ft",
+        "Perception": "+7",
+        "Skill: Deception": "+6"
+      },
+      "notes": "Versatile performer who can misdirect in social rounds and rally allies with tales."
+    }
+  ],
+  "image": {
+    "description": "Subject: Lyra Quillwind, itinerant storyteller bard; attire: patched crimson cloak over layered traveling garb, a weather-worn lute case slung to her back, strings of beads and charms jangling; lighting: warm amber lantern glow with a soft dusk behind, mood: inviting, curious, a hint of mischief.",
+    "style": "oil painting realism",
+    "placeholder": true,
+    "prompt": "Subject: Lyra Quillwind, itinerant storyteller bard; attire: patched crimson cloak over layered traveling garb, a weather-worn lute case slung to her back, strings of beads and charms jangling; lighting: warm amber lantern glow with a soft dusk behind, mood: inviting, curious, a hint of mischief.. Style: oil painting realism. Character-focused portrait, detailed, dramatic lighting.",
+    "file_path": "c:\\geoforce_repositories\\Misc_Code\\characters\\images\\Lyra_Quillwind_97c50892.png"
+  }
+}

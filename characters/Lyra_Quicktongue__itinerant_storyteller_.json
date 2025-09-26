@@ -1,0 +1,59 @@
+{
+  "meta": {
+    "generation_seed": "auto-2025-09-26T19:46:48.800989Z",
+    "created_utc": "2025-09-26T19:46:48.800989Z",
+    "tags": [
+      "NPC",
+      "bard",
+      "fantasy",
+      "folklore",
+      "itinerant storyteller",
+      "traveling storyteller"
+    ]
+  },
+  "profile": {
+    "name": "Lyra Quicktongue; itinerant storyteller.",
+    "occupation": "Lyra is a roaming storyteller and chronicler of rumors. She travels to stitch life into legend with every tale she tells.",
+    "race_species": "Human; weathered skin and a memory that crosses coastlines.",
+    "gender": "Non-binary.",
+    "facial_features": "Weathered face with a hawk-like nose, laugh lines at the corners of her eyes, and a thin crescent scar along the jaw.",
+    "appearance": "Patchwork robes in jewel tones drape a lithe frame; a multicolored cloak is rimmed with charms, and a lute rests at her back.",
+    "voice_accent": "A lilting, seashell-bright accent that carries hints of distant ports and bustling markets.",
+    "quirks": [
+      "Keeps a pocket full of folded story fragments that rearrange themselves when she laughs.",
+      "Taps a seven-beat rhythm with her finger when weaving a tale.",
+      "Wears a necklace of tiny bells that jingles softly with each step.",
+      "Never repeats a tale to the same audience; stories must be earned from a memory of truth."
+    ]
+  },
+  "system_stats": [
+    {
+      "system": "D&D 5e",
+      "stat_block": {
+        "HP": "12",
+        "AC": "14 (Leather armor + Cloak)",
+        "Saving Throws": "Wis +2",
+        "Skill: Persuasion": "+7",
+        "Skill: Deception": "+5",
+        "Languages": "Common, Elvish"
+      },
+      "notes": "A tale-weaver whose stories can inspire courage or sow doubt, depending on her audience; excels in social intrigue and supporting allies through narrative flair."
+    },
+    {
+      "system": "Pathfinder 2e",
+      "stat_block": {
+        "HP": "18",
+        "AC": "18",
+        "Perception": "+6",
+        "Skill: Performance": "+9",
+        "Skill: Deception": "+7",
+        "Languages": "Common, Sylvan"
+      },
+      "notes": "A master of performances and social maneuvering; uses legend-telling to guide players and diffuse tense situations, acting as a living plot device."
+    }
+  ],
+  "image": {
+    "description": "Subject: Lyra Quicktongue, a roving itinerant storyteller; attire: patchwork jewel-toned robes with a multicolored travel cloak, lute strapped to her back; lighting: warm amber lantern glow; mood: intimate, inviting, with a road-weary charm. In the background, a dusty caravan and a bustling market fade into the horizon.",
+    "style": "oil painting realism"
+  }
+}

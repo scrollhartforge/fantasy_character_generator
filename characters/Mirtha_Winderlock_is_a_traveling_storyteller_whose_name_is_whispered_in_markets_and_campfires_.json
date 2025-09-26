@@ -1,0 +1,54 @@
+{
+  "meta": {
+    "generation_seed": "auto-2025-09-26T19:56:21.595769Z",
+    "created_utc": "2025-09-26T19:56:21.595769Z",
+    "tags": [
+      "bard",
+      "fantasy",
+      "itinerant storyteller",
+      "traveling performer"
+    ]
+  },
+  "profile": {
+    "name": "Mirtha Winderlock is a traveling storyteller whose name is whispered in markets and campfires.",
+    "occupation": "Traveling storyteller and rumor broker who stitches distant legends into new fireside tales.",
+    "race_species": "Half-elf with ember-touched hair and a memory for ancient roads.",
+    "gender": "Female; a storyteller whose voice shifts with every tale.",
+    "facial_features": "Laugh lines map her stories; eyes glitter like coins under lamplight.",
+    "appearance": "Patchwork cloak, weathered lute on her back, and a belt of tinkling bells mark her travels.",
+    "voice_accent": "Her voice is a lilting, dusk-hued cadence that shifts with every character she channels.",
+    "quirks": [
+      "Keeps a pocket full of beads representing cities visited, and arranges them by mood rather than geography.",
+      "Taps a wooden fingernail on every third word during stories to cue the audience.",
+      "Doodles tiny city maps on napkins, then folds them into origami birds before tucking them away."
+    ]
+  },
+  "system_stats": [
+    {
+      "system": "D&D 5e",
+      "stat_block": {
+        "HP": "HP 12",
+        "AC": "AC 14",
+        "Skill: Persuasion": "+7",
+        "Tool Proficiencies": "Lute, Calligrapher's supplies",
+        "Bardic Inspiration": "3 uses per long rest"
+      },
+      "notes": "Archetype-inspired storyteller capable of social influence and lore gathering."
+    },
+    {
+      "system": "Pathfinder 2e",
+      "stat_block": {
+        "HP": "HP 14",
+        "AC": "AC 18",
+        "Speed": "Speed 25 ft",
+        "Skill: Deception": "+9",
+        "Skill: Performance": "+11"
+      },
+      "notes": "Distills legends into performances with crowd-pleasing charisma."
+    }
+  ],
+  "image": {
+    "description": "A roaming itinerant storyteller, a half-elf with ember-red hair, patched cloak and lute on back, standing in a moonlit village square; warm lantern light bathes the scene; the storyteller gestures with a flourished hand as parchment scroll unfurls beside them.",
+    "style": "oil painting realism"
+  }
+}
